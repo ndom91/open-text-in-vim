@@ -5,7 +5,7 @@ Orientation for AI agents (and humans) working on this repo.
 ## What this is
 
 A macOS **file handler** that opens text/code files in **Neovim inside the user's
-already-running tmux + Ghostty session** — not a fresh editor per file. It's an
+already-running Herdr + Ghostty session** — not a fresh editor per file. It's an
 AppleScript droplet (`OpenInVim.app`) plus helper scripts.
 
 It is **not** a URL-scheme handler. The `Info.plist` has no `CFBundleURLTypes`;
@@ -15,9 +15,9 @@ integration is file-association via the AppleScript `on open` handler.
 
 `src/main.applescript` (`on open theFiles`), per file:
 1. `POSIX path` of the file + `dirname`.
-2. Find tmux session: first attached client's session, else first session
-   (`tmux list-clients` → fallback `tmux list-sessions`). Aborts if none.
-3. `tmux new-window -c <dir> nvim <file>` in that session.
+2. Create a focused tab in the configured Herdr session's current workspace.
+   The session defaults to `default`; `~/.config/open-in-vim/session` overrides it.
+3. Run `nvim <file>` in the new tab, with the file's directory as its cwd.
 4. `open -a Ghostty` to focus the terminal.
 
 ## Layout
@@ -25,9 +25,9 @@ integration is file-association via the AppleScript `on open` handler.
 ```
 build.sh                 osacompile + Info.plist patch -> OpenInVim.app
 set-default-handler.sh   duti-based default-app registration
-src/main.applescript     droplet source (tmux + nvim + Ghostty)
+src/main.applescript     droplet source (Herdr + nvim + Ghostty)
 src/doctypes.plist       "associate all files" document-types fragment
-bin/open-in-vim          standalone no-tmux variant
+bin/open-in-vim          standalone no-Herdr variant
 ```
 
 ## Build / run
@@ -39,18 +39,18 @@ bin/open-in-vim          standalone no-tmux variant
 - Install: `mv OpenInVim.app ~/Applications/`.
 - `./set-default-handler.sh` — `duti` sets OpenInVim as default for the `EXTS`
   list. Needs `brew install duti`; runs `lsregister -f` first.
-- `bin/open-in-vim <file>` — simpler variant: `ghostty -e vim`, no tmux.
+- `bin/open-in-vim <file>` — simpler variant: `ghostty -e vim`, no Herdr.
 
 ## Key facts & constraints
 
 - **`OpenInVim.app` is a build artifact** — git-ignored, never commit it.
   Source of truth is `src/`. Rebuild anywhere with `./build.sh`.
-- **Hardcoded Apple-silicon paths**: `/opt/homebrew/bin/{tmux,nvim}` in
+- **Hardcoded paths**: `/opt/homebrew/bin/nvim` and `~/.local/bin/herdr` in
   `main.applescript`, `/Applications/Ghostty.app/...` in `bin/open-in-vim`.
-  Editing these is the main portability change (Intel = `/usr/local/bin`).
+  Edit these for other installations.
 - **The bundle id `local.open-in-vim` is a contract** between `build.sh` (sets it)
   and `set-default-handler.sh` (targets it). Change both together.
-- Requires a running tmux session; the droplet aborts otherwise.
+- Requires the target Herdr session to be running; the droplet aborts otherwise.
 - `osacompile` writes a stub `Info.plist` associated only with `.scpt` — the
   `plutil -replace` step in `build.sh` is what makes it a general file handler.
 - No custom icon committed; `osacompile` default is used.
@@ -67,5 +67,5 @@ bin/open-in-vim          standalone no-tmux variant
 2. `plutil -p OpenInVim.app/Contents/Info.plist` → `CFBundleDocumentTypes`
    present, `CFBundleIdentifier=local.open-in-vim`.
 3. `bash -n set-default-handler.sh bin/open-in-vim` → syntax OK.
-4. End-to-end: install to `~/Applications`, open a `.txt` → new tmux window with
+4. End-to-end: install to `~/Applications`, open a `.txt` → new Herdr tab with
    nvim on the file, Ghostty focused.
