@@ -4,31 +4,34 @@ set -e
 file_dir=$1
 editor_command=$2
 config="$HOME/.config/open-in-vim"
+config_file="$config/config.yaml"
+script_dir=$(CDPATH='' cd "$(dirname "$0")" && pwd)
 
 fail() {
 	printf '%s\n' "$1" >&2
 	exit 1
 }
 
-if [ -f "$config/herdr-path" ]; then
-	herdr=$(cat "$config/herdr-path")
-	[ -n "$herdr" ] || fail 'Herdr path config is empty. Set an executable path in ~/.config/open-in-vim/herdr-path.'
-else
-	herdr=$(command -v herdr || printf '%s' "$HOME/.local/bin/herdr")
-fi
-[ -x "$herdr" ] && [ ! -d "$herdr" ] || fail "Herdr executable not found: $herdr. Set its full path in ~/.config/open-in-vim/herdr-path."
-
+herdr=$(command -v herdr || printf '%s' "$HOME/.local/bin/herdr")
 session=default
-if [ -f "$config/session" ]; then
-	session=$(cat "$config/session")
-	[ -n "$session" ] || fail 'Session config is empty. Set a session name in ~/.config/open-in-vim/session.'
+terminal=Ghostty
+[ ! -f "$config/herdr-path" ] || herdr=$(cat "$config/herdr-path")
+[ ! -f "$config/session" ] || session=$(cat "$config/session")
+[ ! -f "$config/terminal" ] || terminal=$(cat "$config/terminal")
+
+if [ -f "$config_file" ]; then
+	if ! settings=$(/usr/bin/ruby "$script_dir/read-config.rb" "$config_file" 2>&1); then
+		fail "$settings"
+	fi
+	if value=$(printf '%s' "$settings" | /usr/bin/plutil -extract herdr_path raw -o - - 2>/dev/null); then herdr=$value; fi
+	if value=$(printf '%s' "$settings" | /usr/bin/plutil -extract session raw -o - - 2>/dev/null); then session=$value; fi
+	if value=$(printf '%s' "$settings" | /usr/bin/plutil -extract terminal raw -o - - 2>/dev/null); then terminal=$value; fi
 fi
 
-terminal=Ghostty
-if [ -f "$config/terminal" ]; then
-	terminal=$(cat "$config/terminal")
-	[ -n "$terminal" ] || fail 'Terminal config is empty. Set an app name in ~/.config/open-in-vim/terminal.'
-fi
+[ -n "$herdr" ] || fail 'Herdr path is empty. Set herdr_path in ~/.config/open-in-vim/config.yaml.'
+[ -x "$herdr" ] && [ ! -d "$herdr" ] || fail "Herdr executable not found: $herdr. Set herdr_path in ~/.config/open-in-vim/config.yaml."
+[ -n "$session" ] || fail 'Session is empty. Set session in ~/.config/open-in-vim/config.yaml.'
+[ -n "$terminal" ] || fail 'Terminal is empty. Set terminal in ~/.config/open-in-vim/config.yaml.'
 
 if ! tab=$("$herdr" --session "$session" tab create --cwd "$file_dir" --focus 2>&1); then
 	fail "Could not create a tab in Herdr session '$session'. Make sure the session is running. $tab"
@@ -39,4 +42,4 @@ pane=$(printf '%s' "$tab" | /usr/bin/plutil -extract result.root_pane.pane_id ra
 if ! result=$("$herdr" --session "$session" pane run "$pane" "$editor_command" 2>&1); then
 	fail "Could not start Neovim in the new Herdr tab. $result"
 fi
-open -a "$terminal" || fail "Opened the Herdr tab, but could not focus '$terminal'. Check ~/.config/open-in-vim/terminal."
+open -a "$terminal" || fail "Opened the Herdr tab, but could not focus '$terminal'. Check terminal in ~/.config/open-in-vim/config.yaml."

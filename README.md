@@ -38,32 +38,22 @@ The script reports any file types it could not register.
 ## Configuration
 
 OpenInVim uses Herdr's `default` session and focuses Ghostty by default. To
-change either setting, create the configuration directory:
+change these settings, create `~/.config/open-in-vim/config.yaml`:
 
 ```bash
 mkdir -p ~/.config/open-in-vim
+cat > ~/.config/open-in-vim/config.yaml <<'EOF'
+session: Plain
+terminal: Ghostty
+# herdr_path: /full/path/to/herdr
+EOF
 ```
 
-To use a named Herdr session, replace `Plain` with your session name:
+Replace `Plain` with your session name and `Ghostty` with your terminal app's
+name or full app path. If OpenInVim can't find Herdr, uncomment `herdr_path`
+and set it to the full path shown by `command -v herdr`.
 
-```bash
-printf '%s\n' 'Plain' > ~/.config/open-in-vim/session
-```
-
-To focus a different terminal, use its macOS app name or full app path:
-
-```bash
-printf '%s\n' 'Terminal' > ~/.config/open-in-vim/terminal
-```
-
-If OpenInVim can't find Herdr, tell it where Herdr is installed:
-
-```bash
-herdr_path=$(command -v herdr) && printf '%s\n' "$herdr_path" > ~/.config/open-in-vim/herdr-path
-```
-
-These settings take effect the next time you open a file. Remove a setting's
-file to return to the default.
+All settings are optional and take effect the next time you open a file.
 
 ## Update
 

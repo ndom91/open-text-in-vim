@@ -95,7 +95,44 @@ printf '<%s>\\n' "$@" >> "$TEST_LOG"
         (config / "herdr-path").write_text("")
         result = self.run_helper()
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("Herdr path config is empty", result.stderr)
+        self.assertIn("Herdr path is empty", result.stderr)
+
+    def test_yaml_overrides_legacy_files_and_handles_quoted_values(self):
+        config = self.home / ".config/open-in-vim"
+        config.mkdir(parents=True)
+        custom = self.root / "herdr with spaces"
+        shutil.copy(self.bin / "herdr", custom)
+        (config / "session").write_text("Old session\n")
+        (config / "terminal").write_text("Old terminal\n")
+        (config / "config.yaml").write_text(
+            f"session: 'My # session'\nterminal: \"My Terminal\"\nherdr_path: '{custom}'\n"
+        )
+        result = self.run_helper()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        calls = self.log.read_text()
+        self.assertEqual(calls.count("<My # session>"), 2)
+        self.assertIn("open\n<-a>\n<My Terminal>", calls)
+
+    def test_yaml_uses_legacy_values_for_missing_keys(self):
+        config = self.home / ".config/open-in-vim"
+        config.mkdir(parents=True)
+        (config / "session").write_text("Plain\n")
+        (config / "config.yaml").write_text("terminal: Terminal\n")
+        result = self.run_helper()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("<--session>\n<Plain>", self.log.read_text())
+        self.assertIn("open\n<-a>\n<Terminal>", self.log.read_text())
+
+    def test_yaml_rejects_invalid_values(self):
+        config = self.home / ".config/open-in-vim"
+        config.mkdir(parents=True)
+        for content in ("session: [", "session: 42", "terminal: ''", "sessoin: Plain", "- item"):
+            with self.subTest(content=content):
+                (config / "config.yaml").write_text(content)
+                result = self.run_helper()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Invalid configuration", result.stderr)
+                self.assertFalse(self.log.exists())
 
     def test_helper_reports_herdr_and_terminal_errors(self):
         result = self.run_helper({**self.env, "FAIL_TAB": "1"})

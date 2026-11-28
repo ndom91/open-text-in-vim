@@ -17,7 +17,7 @@ integration is file-association via the AppleScript `on open` handler.
 `src/open-in-herdr` helper, per file:
 1. `POSIX path` of the file + `dirname`.
 2. Create a focused tab in the configured Herdr session's current workspace.
-   The session defaults to `default`; `~/.config/open-in-vim/session` overrides it.
+   The session defaults to `default`; `~/.config/open-in-vim/config.yaml` can override it.
 3. Run `nvim <file>` in the new tab, with the file's directory as its cwd.
 4. Focus the configured terminal app (`Ghostty` by default).
 
@@ -29,6 +29,7 @@ update.sh                build and install, preserving previous app backups
 set-default-handler.sh   duti-based default-app registration
 src/main.applescript     droplet source (Herdr + nvim + terminal)
 src/open-in-herdr        bundled helper for configuration and Herdr commands
+src/read-config.rb       safe YAML configuration parser
 src/doctypes.plist       "associate all files" document-types fragment
 src/OpenInVim.icns       app icon generated from designs/05-file-to-terminal.svg
 designs/                 editable logo concepts
@@ -55,16 +56,16 @@ tests/test_scripts.py    isolated helper and update tests
 
 - **`OpenInVim.app` is a build artifact** — git-ignored, never commit it.
   Source of truth is `src/`. Rebuild anywhere with `./build.sh`.
-- **Executable paths**: `~/.config/open-in-vim/herdr-path` overrides the Herdr
-  executable; otherwise the droplet resolves it from its `PATH`, falling back
-  to `~/.local/bin/herdr`. It resolves Neovim from the Herdr tab's shell `PATH`,
+- **Executable paths**: `herdr_path` in `~/.config/open-in-vim/config.yaml`
+  overrides the Herdr executable; otherwise the droplet resolves it from its
+  `PATH`, falling back to `~/.local/bin/herdr`. It resolves Neovim from the Herdr tab's shell `PATH`,
   falling back to `/opt/homebrew/bin/nvim`. Finder's `PATH` may differ from an
   interactive shell's. `bin/open-in-vim` hardcodes `/Applications/Ghostty.app/...`.
-- `~/.config/open-in-vim/terminal` overrides the terminal app name or path
-  focused after opening a tab; the default is `Ghostty`.
-- Config files are read per file open; empty files are errors. Herdr and
-  terminal failures show a dialog. If Neovim is missing, the tab reports the
-  error and starts an interactive shell.
+- `config.yaml` accepts `session`, `terminal`, and `herdr_path` as non-empty
+  single-line strings. It is parsed by macOS's `/usr/bin/ruby` with safe YAML
+  loading. Settings are read per file open. An empty YAML document is allowed;
+  invalid settings are errors. Herdr and terminal failures show a dialog. If
+  Neovim is missing, the tab reports the error and starts an interactive shell.
 - The command sent to Herdr starts with a space to avoid shell history when
   configured to ignore it (Bash `HISTCONTROL=ignorespace` or Zsh
   `HIST_IGNORE_SPACE`); Atuin filtering depends on its configuration.

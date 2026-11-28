@@ -8,6 +8,7 @@ BUNDLE_ID="local.open-in-vim"
 rm -rf "$APP"
 osacompile -o "$APP" src/main.applescript
 cp src/open-in-herdr "$APP/Contents/Resources/open-in-herdr"
+cp src/read-config.rb "$APP/Contents/Resources/read-config.rb"
 chmod +x "$APP/Contents/Resources/open-in-herdr"
 cp src/OpenInVim.icns "$APP/Contents/Resources/OpenInVim.icns"
 
