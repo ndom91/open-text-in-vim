@@ -31,8 +31,9 @@ src/main.applescript     droplet source (Herdr + nvim + terminal)
 src/open-in-herdr        bundled helper for configuration and Herdr commands
 src/read-config.rb       safe YAML configuration parser
 src/doctypes.plist       "associate all files" document-types fragment
-src/OpenInVim.icns       app icon generated from designs/05-file-to-terminal.svg
-designs/                 editable logo concepts
+src/OpenInVim.icns       app icon generated from src/OpenInVim.svg
+src/OpenInVim.svg        editable app icon
+config.example.yaml      example user configuration
 bin/open-in-vim          standalone no-Herdr variant
 tests/test_scripts.py    isolated helper and update tests
 ```
@@ -78,7 +79,7 @@ tests/test_scripts.py    isolated helper and update tests
 - `osacompile` writes a stub `Info.plist` associated only with `.scpt` — the
   `plutil -replace` step in `build.sh` is what makes it a general file handler.
 - `src/OpenInVim.icns` is the app icon. Its editable source is
-  `designs/05-file-to-terminal.svg`. The build removes `CFBundleIconName` so
+  `src/OpenInVim.svg`. The build removes `CFBundleIconName` so
   the droplet's default asset catalog icon does not override it.
 
 ## Conventions

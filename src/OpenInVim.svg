@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
-  <title id="title">File to terminal</title>
+  <title id="title">OpenInVim</title>
   <desc id="desc">A document and an arrow leading into a terminal window.</desc>
   <rect width="512" height="512" rx="116" fill="#edece4"/>
   <rect x="139" y="170" width="288" height="224" rx="35" fill="#2e3d37"/>

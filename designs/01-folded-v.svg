@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
-  <title id="title">Folded V</title>
-  <desc id="desc">A folded document with a green V-shaped mark.</desc>
-  <rect width="512" height="512" rx="116" fill="#202c29"/>
-  <path d="M151 90h135l75 75v222a35 35 0 0 1-35 35H151a35 35 0 0 1-35-35V125a35 35 0 0 1 35-35Z" fill="#f2f1e9"/>
-  <path d="M286 90v47a28 28 0 0 0 28 28h47" fill="#d5dbd0"/>
-  <path d="m164 211 60 125a17 17 0 0 0 31 0l67-137" fill="none" stroke="#4e866b" stroke-width="31" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="m255 336 47-95" fill="none" stroke="#294f3f" stroke-width="31" stroke-linecap="round"/>
-</svg>

@@ -1,5 +1,5 @@
 <div>
-  <h1><img src="designs/05-file-to-terminal.svg" alt="" width="64" height="64" align="absmiddle"> open-text-in-vim</h1>
+  <h1><img src="src/OpenInVim.svg" alt="" width="64" height="64" align="absmiddle"> open-text-in-vim</h1>
 </div>
 
 Open files from Finder in Neovim, in a new tab in your existing Herdr session.
@@ -38,20 +38,18 @@ The script reports any file types it could not register.
 ## Configuration
 
 OpenInVim uses Herdr's `default` session and focuses Ghostty by default. To
-change these settings, create `~/.config/open-in-vim/config.yaml`:
+change these settings, copy the example configuration:
 
 ```bash
 mkdir -p ~/.config/open-in-vim
-cat > ~/.config/open-in-vim/config.yaml <<'EOF'
-session: Plain
-terminal: Ghostty
-# herdr_path: /full/path/to/herdr
-EOF
+cp -n config.example.yaml ~/.config/open-in-vim/config.yaml
 ```
 
-Replace `Plain` with your session name and `Ghostty` with your terminal app's
+Edit `~/.config/open-in-vim/config.yaml` and change the values you need.
+Set `session` to your Herdr session name and `terminal` to your terminal app's
 name or full app path. If OpenInVim can't find Herdr, uncomment `herdr_path`
-and set it to the full path shown by `command -v herdr`.
+and set it to the full path shown by `command -v herdr`. The copy command
+leaves an existing config file untouched.
 
 All settings are optional and take effect the next time you open a file.
 

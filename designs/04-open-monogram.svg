@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
-  <title id="title">Open monogram</title>
-  <desc id="desc">An open circular O combined with a geometric V.</desc>
-  <rect width="512" height="512" rx="116" fill="#263b34"/>
-  <path d="M284 126a145 145 0 1 0 0 260" fill="none" stroke="#dce8d9" stroke-width="38" stroke-linecap="round"/>
-  <path d="m222 174 77 170 77-170" fill="none" stroke="#9bc8a5" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M354 337h36" fill="none" stroke="#dce8d9" stroke-width="15" stroke-linecap="round"/>
-</svg>
