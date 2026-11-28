@@ -8,7 +8,7 @@ on open theFiles
 	repeat with theFile in theFiles
 		set filePath to POSIX path of theFile
 		set fileDir to do shell script "dirname " & quoted form of filePath
-		set editorCommand to "exec /opt/homebrew/bin/nvim " & quoted form of filePath
+		set editorCommand to " exec /opt/homebrew/bin/nvim " & quoted form of filePath
 		do shell script "set -e; herdr=\"$HOME/.local/bin/herdr\"; " & ¬
 			"session=default; config=\"$HOME/.config/open-in-vim/session\"; " & ¬
 			"if [ -f \"$config\" ]; then session=$(cat \"$config\"); test -n \"$session\"; fi; " & ¬

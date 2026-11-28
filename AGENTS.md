@@ -24,6 +24,7 @@ integration is file-association via the AppleScript `on open` handler.
 
 ```
 build.sh                 osacompile + Info.plist patch -> OpenInVim.app
+update.sh                build and install, preserving previous app backups
 set-default-handler.sh   duti-based default-app registration
 src/main.applescript     droplet source (Herdr + nvim + Ghostty)
 src/doctypes.plist       "associate all files" document-types fragment
@@ -37,6 +38,9 @@ bin/open-in-vim          standalone no-Herdr variant
   `src/doctypes.plist` (associate all files) and sets
   `CFBundleIdentifier=local.open-in-vim`.
 - Install: `mv OpenInVim.app ~/Applications/`.
+- Update: `./update.sh` builds before moving the installed app to
+  `~/Applications/OpenInVim.app.bak` (or an unused numbered suffix), then
+  installs the new build. If installation fails, the backup remains in place.
 - `./set-default-handler.sh` — `duti` sets OpenInVim as default for the `EXTS`
   list. Needs `brew install duti`; runs `lsregister -f` first.
 - `bin/open-in-vim <file>` — simpler variant: `ghostty -e vim`, no Herdr.
@@ -66,6 +70,6 @@ bin/open-in-vim          standalone no-Herdr variant
 1. `./build.sh` → `OpenInVim.app` builds clean.
 2. `plutil -p OpenInVim.app/Contents/Info.plist` → `CFBundleDocumentTypes`
    present, `CFBundleIdentifier=local.open-in-vim`.
-3. `bash -n set-default-handler.sh bin/open-in-vim` → syntax OK.
+3. `bash -n build.sh update.sh set-default-handler.sh bin/open-in-vim` → syntax OK.
 4. End-to-end: install to `~/Applications`, open a `.txt` → new Herdr tab with
    nvim on the file, Ghostty focused.

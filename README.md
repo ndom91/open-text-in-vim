@@ -25,6 +25,10 @@ It's a small AppleScript droplet registered as a file handler. On open it:
 > **Path assumption:** the droplet uses Apple-silicon Homebrew paths
 > (`/opt/homebrew/bin/nvim`) and expects Herdr at `~/.local/bin/herdr`.
 > For a different installation path, edit `src/main.applescript` before building.
+> The Neovim command starts with a space to avoid shell history when configured
+> to ignore such commands (for example, `HISTCONTROL=ignorespace` in Bash or
+> `setopt HIST_IGNORE_SPACE` in Zsh). Atuin's history filters may also need
+> configuration.
 
 ## Install
 
@@ -34,7 +38,21 @@ mv OpenInVim.app ~/Applications/
 ```
 
 The compiled `.app` is a build artifact and is git-ignored — rebuild it anywhere
-from source with `./build.sh`.
+from source with `./build.sh`. If an app is already installed, use the update
+script below instead of `mv`.
+
+## Update
+
+```bash
+./update.sh
+```
+
+This builds the app, backs up the installed copy as
+`~/Applications/OpenInVim.app.bak`, and installs the new build. Existing
+backups are preserved with numbered suffixes (`.bak.1`, `.bak.2`, etc.); the
+script prints the backup path for each update. If installation fails after the
+backup is made, the previous app remains at that path and can be moved back to
+`~/Applications/OpenInVim.app`.
 
 ## Choose a Herdr session
 
