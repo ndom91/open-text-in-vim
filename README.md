@@ -45,11 +45,16 @@ mkdir -p ~/.config/open-in-vim
 cp -n config.example.yaml ~/.config/open-in-vim/config.yaml
 ```
 
-Edit `~/.config/open-in-vim/config.yaml` and change the values you need.
-Set `session` to your Herdr session name and `terminal` to your terminal app's
-name or full app path. If OpenInVim can't find Herdr, uncomment `herdr_path`
-and set it to the full path shown by `command -v herdr`. The copy command
-leaves an existing config file untouched.
+Edit `~/.config/open-in-vim/config.yaml` and change the values you need. The
+copy command leaves an existing config file untouched.
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `session` | The running Herdr session to open files in. | `default` |
+| `terminal` | The terminal app to focus, by name or full app path. | `Ghostty` |
+| `herdr_path` | Full path to the Herdr executable, if it can't be found automatically. | Herdr on the app's `PATH`, then `~/.local/bin/herdr` |
+
+To find your Herdr executable's path, run `command -v herdr` in your terminal.
 
 All settings are optional and take effect the next time you open a file.
 
