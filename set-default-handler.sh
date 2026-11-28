@@ -16,27 +16,27 @@ LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchS
 "$LSREGISTER" -f "$APP"
 
 EXTS=(
-	txt text md markdown mdown rst org log conf config cfg ini toml yaml yml
-	json jsonc xml csv tsv env
-	sh bash zsh fish
-	js mjs cjs ts tsx jsx
-	py rb go rs c h cpp cc hpp cs java kt swift php lua vim
-	css scss sass sql
+  txt text md markdown mdown rst org log conf config cfg ini toml yaml yml
+  json jsonc xml csv tsv env
+  sh bash zsh fish
+  js mjs cjs ts tsx jsx
+  py rb go rs c h cpp cc hpp cs java kt swift php lua vim
+  css scss sass sql
 )
 
 failed=0
 for ext in "${EXTS[@]}"; do
-	if error=$(duti -s "$BUNDLE_ID" ".$ext" all 2>&1); then
-		echo "  .$ext -> OpenInVim"
-	else
-		echo "  .$ext -> FAILED${error:+: $error}" >&2
-		failed=1
-	fi
+  if error=$(duti -s "$BUNDLE_ID" ".$ext" all 2>&1); then
+    echo "  .$ext -> OpenInVim"
+  else
+    echo "  .$ext -> FAILED${error:+: $error}" >&2
+    failed=1
+  fi
 done
 
 if (( failed )); then
-	echo "Some extensions could not be registered. Check the errors above." >&2
-	exit 1
+  echo "Some extensions could not be registered. Check the errors above." >&2
+  exit 1
 fi
 
 echo "Done."

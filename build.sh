@@ -17,8 +17,8 @@ cp src/OpenInVim.icns "$APP/Contents/Resources/OpenInVim.icns"
 # bundle identifier so set-default-handler.sh can target it.
 PLIST="$APP/Contents/Info.plist"
 plutil -replace CFBundleDocumentTypes -json \
-	"$(plutil -extract CFBundleDocumentTypes json -o - src/doctypes.plist)" \
-	"$PLIST"
+  "$(plutil -extract CFBundleDocumentTypes json -o - src/doctypes.plist)" \
+  "$PLIST"
 plutil -replace CFBundleIdentifier -string "$BUNDLE_ID" "$PLIST"
 plutil -remove CFBundleIconName "$PLIST"
 plutil -replace CFBundleIconFile -string "OpenInVim" "$PLIST"

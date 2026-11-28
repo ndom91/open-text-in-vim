@@ -8,8 +8,8 @@ config_file="$config/config.yaml"
 script_dir=$(CDPATH='' cd "$(dirname "$0")" && pwd)
 
 fail() {
-	printf '%s\n' "$1" >&2
-	exit 1
+  printf '%s\n' "$1" >&2
+  exit 1
 }
 
 herdr=$(command -v herdr || printf '%s' "$HOME/.local/bin/herdr")
@@ -20,12 +20,12 @@ terminal=Ghostty
 [ ! -f "$config/terminal" ] || terminal=$(cat "$config/terminal")
 
 if [ -f "$config_file" ]; then
-	if ! settings=$(/usr/bin/ruby "$script_dir/read-config.rb" "$config_file" 2>&1); then
-		fail "$settings"
-	fi
-	if value=$(printf '%s' "$settings" | /usr/bin/plutil -extract herdr_path raw -o - - 2>/dev/null); then herdr=$value; fi
-	if value=$(printf '%s' "$settings" | /usr/bin/plutil -extract session raw -o - - 2>/dev/null); then session=$value; fi
-	if value=$(printf '%s' "$settings" | /usr/bin/plutil -extract terminal raw -o - - 2>/dev/null); then terminal=$value; fi
+  if ! settings=$(/usr/bin/ruby "$script_dir/read-config.rb" "$config_file" 2>&1); then
+    fail "$settings"
+  fi
+  if value=$(printf '%s' "$settings" | /usr/bin/plutil -extract herdr_path raw -o - - 2>/dev/null); then herdr=$value; fi
+  if value=$(printf '%s' "$settings" | /usr/bin/plutil -extract session raw -o - - 2>/dev/null); then session=$value; fi
+  if value=$(printf '%s' "$settings" | /usr/bin/plutil -extract terminal raw -o - - 2>/dev/null); then terminal=$value; fi
 fi
 
 [ -n "$herdr" ] || fail 'Herdr path is empty. Set herdr_path in ~/.config/open-in-vim/config.yaml.'
@@ -34,12 +34,12 @@ fi
 [ -n "$terminal" ] || fail 'Terminal is empty. Set terminal in ~/.config/open-in-vim/config.yaml.'
 
 if ! tab=$("$herdr" --session "$session" tab create --cwd "$file_dir" --focus 2>&1); then
-	fail "Could not create a tab in Herdr session '$session'. Make sure the session is running. $tab"
+  fail "Could not create a tab in Herdr session '$session'. Make sure the session is running. $tab"
 fi
 pane=$(printf '%s' "$tab" | /usr/bin/plutil -extract result.root_pane.pane_id raw -o - -) ||
-	fail 'Could not read the new Herdr pane ID.'
+  fail 'Could not read the new Herdr pane ID.'
 [ -n "$pane" ] || fail 'Herdr returned an empty pane ID.'
 if ! result=$("$herdr" --session "$session" pane run "$pane" "$editor_command" 2>&1); then
-	fail "Could not start Neovim in the new Herdr tab. $result"
+  fail "Could not start Neovim in the new Herdr tab. $result"
 fi
 open -a "$terminal" || fail "Opened the Herdr tab, but could not focus '$terminal'. Check terminal in ~/.config/open-in-vim/config.yaml."

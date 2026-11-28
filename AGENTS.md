@@ -84,6 +84,7 @@ tests/test_scripts.py    isolated helper and update tests
 
 ## Conventions
 
+- Use two spaces for indentation, as configured in `.editorconfig`.
 - Keep `main.applescript` faithful to the deployed behavior; it's the spec.
 - Public repo — no secrets, no `/Users/<name>` absolute paths, no personal data.
   Use `~` / `$HOME` / tool install paths only.
