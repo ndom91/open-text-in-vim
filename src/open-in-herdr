@@ -1,0 +1,42 @@
+#!/bin/sh
+set -e
+
+file_dir=$1
+editor_command=$2
+config="$HOME/.config/open-in-vim"
+
+fail() {
+	printf '%s\n' "$1" >&2
+	exit 1
+}
+
+if [ -f "$config/herdr-path" ]; then
+	herdr=$(cat "$config/herdr-path")
+	[ -n "$herdr" ] || fail 'Herdr path config is empty. Set an executable path in ~/.config/open-in-vim/herdr-path.'
+else
+	herdr=$(command -v herdr || printf '%s' "$HOME/.local/bin/herdr")
+fi
+[ -x "$herdr" ] && [ ! -d "$herdr" ] || fail "Herdr executable not found: $herdr. Set its full path in ~/.config/open-in-vim/herdr-path."
+
+session=default
+if [ -f "$config/session" ]; then
+	session=$(cat "$config/session")
+	[ -n "$session" ] || fail 'Session config is empty. Set a session name in ~/.config/open-in-vim/session.'
+fi
+
+terminal=Ghostty
+if [ -f "$config/terminal" ]; then
+	terminal=$(cat "$config/terminal")
+	[ -n "$terminal" ] || fail 'Terminal config is empty. Set an app name in ~/.config/open-in-vim/terminal.'
+fi
+
+if ! tab=$("$herdr" --session "$session" tab create --cwd "$file_dir" --focus 2>&1); then
+	fail "Could not create a tab in Herdr session '$session'. Make sure the session is running. $tab"
+fi
+pane=$(printf '%s' "$tab" | /usr/bin/plutil -extract result.root_pane.pane_id raw -o - -) ||
+	fail 'Could not read the new Herdr pane ID.'
+[ -n "$pane" ] || fail 'Herdr returned an empty pane ID.'
+if ! result=$("$herdr" --session "$session" pane run "$pane" "$editor_command" 2>&1); then
+	fail "Could not start Neovim in the new Herdr tab. $result"
+fi
+open -a "$terminal" || fail "Opened the Herdr tab, but could not focus '$terminal'. Check ~/.config/open-in-vim/terminal."

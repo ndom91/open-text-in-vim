@@ -13,7 +13,8 @@ integration is file-association via the AppleScript `on open` handler.
 
 ## How it works
 
-`src/main.applescript` (`on open theFiles`), per file:
+`src/main.applescript` (`on open theFiles`) and the bundled
+`src/open-in-herdr` helper, per file:
 1. `POSIX path` of the file + `dirname`.
 2. Create a focused tab in the configured Herdr session's current workspace.
    The session defaults to `default`; `~/.config/open-in-vim/session` overrides it.
@@ -27,8 +28,10 @@ build.sh                 osacompile + Info.plist patch -> OpenInVim.app
 update.sh                build and install, preserving previous app backups
 set-default-handler.sh   duti-based default-app registration
 src/main.applescript     droplet source (Herdr + nvim + terminal)
+src/open-in-herdr        bundled helper for configuration and Herdr commands
 src/doctypes.plist       "associate all files" document-types fragment
 bin/open-in-vim          standalone no-Herdr variant
+tests/test_scripts.py    isolated helper and update tests
 ```
 
 ## Build / run
@@ -36,11 +39,12 @@ bin/open-in-vim          standalone no-Herdr variant
 - `./build.sh` — `osacompile` compiles `src/main.applescript` → `OpenInVim.app`,
   then patches `Info.plist`: replaces `CFBundleDocumentTypes` from
   `src/doctypes.plist` (associate all files) and sets
-  `CFBundleIdentifier=local.open-in-vim`.
+  `CFBundleIdentifier=local.open-in-vim`, bundles the helper, and ad hoc signs
+  the finished app.
 - Install: `mv OpenInVim.app ~/Applications/`.
 - Update: `./update.sh` builds before moving the installed app to
   `~/Applications/OpenInVim.app.bak` (or an unused numbered suffix), then
-  installs the new build. If installation fails, the backup remains in place.
+  installs the new build. If installation fails, it attempts to restore the backup.
 - `./set-default-handler.sh` — `duti` sets OpenInVim as default for the `EXTS`
   list. Needs `brew install duti`; runs `lsregister -f` first.
 - `bin/open-in-vim <file>` — simpler variant: `ghostty -e vim`, no Herdr.
@@ -62,8 +66,9 @@ bin/open-in-vim          standalone no-Herdr variant
 - The command sent to Herdr starts with a space to avoid shell history when
   configured to ignore it (Bash `HISTCONTROL=ignorespace` or Zsh
   `HIST_IGNORE_SPACE`); Atuin filtering depends on its configuration.
-- `set-default-handler.sh` skips extensions it cannot register. Check an
-  association with `duti -x txt` and adjust its `EXTS` list as needed.
+- `set-default-handler.sh` reports failures and exits nonzero if any extension
+  cannot be registered. Check an association with `duti -x txt` and adjust its
+  `EXTS` list as needed.
 - **The bundle id `local.open-in-vim` is a contract** between `build.sh` (sets it)
   and `set-default-handler.sh` (targets it). Change both together.
 - Requires the target Herdr session to be running; the droplet aborts otherwise.
@@ -82,6 +87,9 @@ bin/open-in-vim          standalone no-Herdr variant
 1. `./build.sh` → `OpenInVim.app` builds clean.
 2. `plutil -p OpenInVim.app/Contents/Info.plist` → `CFBundleDocumentTypes`
    present, `CFBundleIdentifier=local.open-in-vim`.
-3. `bash -n build.sh update.sh set-default-handler.sh bin/open-in-vim` → syntax OK.
-4. End-to-end: install to `~/Applications`, open a `.txt` → new Herdr tab with
+3. `codesign --verify --deep --strict OpenInVim.app` → signature valid.
+4. `python3 -m unittest discover -s tests` → isolated script tests pass.
+5. `bash -n build.sh update.sh set-default-handler.sh bin/open-in-vim` and
+   `sh -n src/open-in-herdr` → syntax OK.
+6. End-to-end: install to `~/Applications`, open a `.txt` → new Herdr tab with
    nvim on the file, the configured terminal focused.

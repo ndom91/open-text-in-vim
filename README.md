@@ -31,6 +31,8 @@ brew install duti
 ./set-default-handler.sh
 ```
 
+The script reports any file types it could not register.
+
 ## Configuration
 
 OpenInVim uses Herdr's `default` session and focuses Ghostty by default. To

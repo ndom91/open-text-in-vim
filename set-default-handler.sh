@@ -24,13 +24,20 @@ EXTS=(
 	css scss sass html htm sql
 )
 
+failed=0
 for ext in "${EXTS[@]}"; do
-	if duti -s "$BUNDLE_ID" ".$ext" all 2>/dev/null; then
+	if error=$(duti -s "$BUNDLE_ID" ".$ext" all 2>&1); then
 		echo "  .$ext -> OpenInVim"
 	else
-		echo "  .$ext -> SKIP (no registered UTI)"
+		echo "  .$ext -> FAILED${error:+: $error}" >&2
+		failed=1
 	fi
 done
 
-echo "Done. Extensions without a registered UTI are expected to skip."
+if (( failed )); then
+	echo "Some extensions could not be registered. Check the errors above." >&2
+	exit 1
+fi
+
+echo "Done."
 echo "Verify one with: duti -x txt"

@@ -1,5 +1,6 @@
 # Build output
 OpenInVim.app/
+__pycache__/
 
 # Debug logs
 *.log
