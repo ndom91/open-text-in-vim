@@ -1,4 +1,6 @@
-# open-text-in-vim
+<div>
+  <h1><img src="designs/05-file-to-terminal.svg" alt="" width="64" height="64" align="absmiddle"> open-text-in-vim</h1>
+</div>
 
 Open files from Finder in Neovim, in a new tab in your existing Herdr session.
 OpenInVim then brings your terminal to the front.

@@ -9,6 +9,7 @@ rm -rf "$APP"
 osacompile -o "$APP" src/main.applescript
 cp src/open-in-herdr "$APP/Contents/Resources/open-in-herdr"
 chmod +x "$APP/Contents/Resources/open-in-herdr"
+cp src/OpenInVim.icns "$APP/Contents/Resources/OpenInVim.icns"
 
 # osacompile writes a stub Info.plist that only associates the app with .scpt.
 # Replace its document types with our "all files" association and set a stable
@@ -18,6 +19,8 @@ plutil -replace CFBundleDocumentTypes -json \
 	"$(plutil -extract CFBundleDocumentTypes json -o - src/doctypes.plist)" \
 	"$PLIST"
 plutil -replace CFBundleIdentifier -string "$BUNDLE_ID" "$PLIST"
+plutil -remove CFBundleIconName "$PLIST"
+plutil -replace CFBundleIconFile -string "OpenInVim" "$PLIST"
 codesign --force --sign - "$APP"
 
 echo "Built $APP"

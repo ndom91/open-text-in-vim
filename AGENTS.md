@@ -30,6 +30,8 @@ set-default-handler.sh   duti-based default-app registration
 src/main.applescript     droplet source (Herdr + nvim + terminal)
 src/open-in-herdr        bundled helper for configuration and Herdr commands
 src/doctypes.plist       "associate all files" document-types fragment
+src/OpenInVim.icns       app icon generated from designs/05-file-to-terminal.svg
+designs/                 editable logo concepts
 bin/open-in-vim          standalone no-Herdr variant
 tests/test_scripts.py    isolated helper and update tests
 ```
@@ -74,7 +76,9 @@ tests/test_scripts.py    isolated helper and update tests
 - Requires the target Herdr session to be running; the droplet aborts otherwise.
 - `osacompile` writes a stub `Info.plist` associated only with `.scpt` — the
   `plutil -replace` step in `build.sh` is what makes it a general file handler.
-- No custom icon committed; `osacompile` default is used.
+- `src/OpenInVim.icns` is the app icon. Its editable source is
+  `designs/05-file-to-terminal.svg`. The build removes `CFBundleIconName` so
+  the droplet's default asset catalog icon does not override it.
 
 ## Conventions
 

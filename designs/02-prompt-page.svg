@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Prompt page</title>
+  <desc id="desc">A terminal prompt opening into the corner of a page.</desc>
+  <rect width="512" height="512" rx="116" fill="#f0f1eb"/>
+  <rect x="67" y="100" width="378" height="312" rx="42" fill="#283533"/>
+  <path d="M67 178h378" fill="none" stroke="#52615b" stroke-width="3"/>
+  <circle cx="108" cy="139" r="9" fill="#9daf9f"/>
+  <circle cx="139" cy="139" r="9" fill="#71867a"/>
+  <path d="m122 241 55 47-55 47" fill="none" stroke="#9dc8aa" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M215 339h68" fill="none" stroke="#edf1e9" stroke-width="19" stroke-linecap="round"/>
+  <path d="M316 216h42l30 30v91a14 14 0 0 1-14 14h-58a14 14 0 0 1-14-14V230a14 14 0 0 1 14-14Z" fill="#edf1e9"/>
+  <path d="M358 216v19a11 11 0 0 0 11 11h19" fill="#b8d2bd"/>
+</svg>
