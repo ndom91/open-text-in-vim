@@ -5,7 +5,7 @@ Orientation for AI agents (and humans) working on this repo.
 ## What this is
 
 A macOS **file handler** that opens text/code files in **Neovim inside the user's
-already-running Herdr + Ghostty session** — not a fresh editor per file. It's an
+already-running Herdr + terminal session** — not a fresh editor per file. It's an
 AppleScript droplet (`OpenInVim.app`) plus helper scripts.
 
 It is **not** a URL-scheme handler. The `Info.plist` has no `CFBundleURLTypes`;
@@ -18,7 +18,7 @@ integration is file-association via the AppleScript `on open` handler.
 2. Create a focused tab in the configured Herdr session's current workspace.
    The session defaults to `default`; `~/.config/open-in-vim/session` overrides it.
 3. Run `nvim <file>` in the new tab, with the file's directory as its cwd.
-4. `open -a Ghostty` to focus the terminal.
+4. Focus the configured terminal app (`Ghostty` by default).
 
 ## Layout
 
@@ -26,7 +26,7 @@ integration is file-association via the AppleScript `on open` handler.
 build.sh                 osacompile + Info.plist patch -> OpenInVim.app
 update.sh                build and install, preserving previous app backups
 set-default-handler.sh   duti-based default-app registration
-src/main.applescript     droplet source (Herdr + nvim + Ghostty)
+src/main.applescript     droplet source (Herdr + nvim + terminal)
 src/doctypes.plist       "associate all files" document-types fragment
 bin/open-in-vim          standalone no-Herdr variant
 ```
@@ -49,10 +49,13 @@ bin/open-in-vim          standalone no-Herdr variant
 
 - **`OpenInVim.app` is a build artifact** — git-ignored, never commit it.
   Source of truth is `src/`. Rebuild anywhere with `./build.sh`.
-- **Executable paths**: the droplet resolves Herdr from its `PATH`, falling
-  back to `~/.local/bin/herdr`, and Neovim from the Herdr tab's shell `PATH`,
+- **Executable paths**: `~/.config/open-in-vim/herdr-path` overrides the Herdr
+  executable; otherwise the droplet resolves it from its `PATH`, falling back
+  to `~/.local/bin/herdr`. It resolves Neovim from the Herdr tab's shell `PATH`,
   falling back to `/opt/homebrew/bin/nvim`. Finder's `PATH` may differ from an
   interactive shell's. `bin/open-in-vim` hardcodes `/Applications/Ghostty.app/...`.
+- `~/.config/open-in-vim/terminal` overrides the terminal app name or path
+  focused after opening a tab; the default is `Ghostty`.
 - **The bundle id `local.open-in-vim` is a contract** between `build.sh` (sets it)
   and `set-default-handler.sh` (targets it). Change both together.
 - Requires the target Herdr session to be running; the droplet aborts otherwise.
@@ -73,4 +76,4 @@ bin/open-in-vim          standalone no-Herdr variant
    present, `CFBundleIdentifier=local.open-in-vim`.
 3. `bash -n build.sh update.sh set-default-handler.sh bin/open-in-vim` → syntax OK.
 4. End-to-end: install to `~/Applications`, open a `.txt` → new Herdr tab with
-   nvim on the file, Ghostty focused.
+   nvim on the file, the configured terminal focused.
