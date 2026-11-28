@@ -49,9 +49,10 @@ bin/open-in-vim          standalone no-Herdr variant
 
 - **`OpenInVim.app` is a build artifact** — git-ignored, never commit it.
   Source of truth is `src/`. Rebuild anywhere with `./build.sh`.
-- **Hardcoded paths**: `/opt/homebrew/bin/nvim` and `~/.local/bin/herdr` in
-  `main.applescript`, `/Applications/Ghostty.app/...` in `bin/open-in-vim`.
-  Edit these for other installations.
+- **Executable paths**: the droplet resolves Herdr from its `PATH`, falling
+  back to `~/.local/bin/herdr`, and Neovim from the Herdr tab's shell `PATH`,
+  falling back to `/opt/homebrew/bin/nvim`. Finder's `PATH` may differ from an
+  interactive shell's. `bin/open-in-vim` hardcodes `/Applications/Ghostty.app/...`.
 - **The bundle id `local.open-in-vim` is a contract** between `build.sh` (sets it)
   and `set-default-handler.sh` (targets it). Change both together.
 - Requires the target Herdr session to be running; the droplet aborts otherwise.

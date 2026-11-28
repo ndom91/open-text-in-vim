@@ -22,9 +22,11 @@ It's a small AppleScript droplet registered as a file handler. On open it:
 - [`duti`](https://github.com/moretension/duti) — only for `set-default-handler.sh`
   (`brew install duti`)
 
-> **Path assumption:** the droplet uses Apple-silicon Homebrew paths
-> (`/opt/homebrew/bin/nvim`) and expects Herdr at `~/.local/bin/herdr`.
-> For a different installation path, edit `src/main.applescript` before building.
+> **Executable paths:** the droplet looks for `herdr` on its `PATH`, falling
+> back to `~/.local/bin/herdr`. Neovim is resolved from the new Herdr tab's
+> shell `PATH`, falling back to `/opt/homebrew/bin/nvim`. Finder-launched apps
+> generally don't inherit your shell's `PATH`, so a Herdr installation outside
+> the app's `PATH` and the fallback location may need a symlink at the fallback.
 > The Neovim command starts with a space to avoid shell history when configured
 > to ignore such commands (for example, `HISTCONTROL=ignorespace` in Bash or
 > `setopt HIST_IGNORE_SPACE` in Zsh). Atuin's history filters may also need
