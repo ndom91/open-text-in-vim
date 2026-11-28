@@ -15,6 +15,7 @@ fail() {
 herdr=$(command -v herdr || printf '%s' "$HOME/.local/bin/herdr")
 session=default
 terminal=Ghostty
+program=nvim
 [ ! -f "$config/herdr-path" ] || herdr=$(cat "$config/herdr-path")
 [ ! -f "$config/session" ] || session=$(cat "$config/session")
 [ ! -f "$config/terminal" ] || terminal=$(cat "$config/terminal")
@@ -26,12 +27,17 @@ if [ -f "$config_file" ]; then
   if value=$(printf '%s' "$settings" | /usr/bin/plutil -extract herdr_path raw -o - - 2>/dev/null); then herdr=$value; fi
   if value=$(printf '%s' "$settings" | /usr/bin/plutil -extract session raw -o - - 2>/dev/null); then session=$value; fi
   if value=$(printf '%s' "$settings" | /usr/bin/plutil -extract terminal raw -o - - 2>/dev/null); then terminal=$value; fi
+  if value=$(printf '%s' "$settings" | /usr/bin/plutil -extract program raw -o - - 2>/dev/null); then program=$value; fi
 fi
 
 [ -n "$herdr" ] || fail 'Herdr path is empty. Set herdr_path in ~/.config/open-in-vim/config.yaml.'
 [ -x "$herdr" ] && [ ! -d "$herdr" ] || fail "Herdr executable not found: $herdr. Set herdr_path in ~/.config/open-in-vim/config.yaml."
 [ -n "$session" ] || fail 'Session is empty. Set session in ~/.config/open-in-vim/config.yaml.'
 [ -n "$terminal" ] || fail 'Terminal is empty. Set terminal in ~/.config/open-in-vim/config.yaml.'
+
+# Append the program as a shell-quoted argument to the command sent to Herdr.
+quoted_program=$(printf '%s' "$program" | sed "s/'/'\\\\''/g")
+editor_command="$editor_command '$quoted_program'"
 
 if ! tab=$("$herdr" --session "$session" tab create --cwd "$file_dir" --focus 2>&1); then
   fail "Could not create a tab in Herdr session '$session'. Make sure the session is running. $tab"
@@ -40,6 +46,6 @@ pane=$(printf '%s' "$tab" | /usr/bin/plutil -extract result.root_pane.pane_id ra
   fail 'Could not read the new Herdr pane ID.'
 [ -n "$pane" ] || fail 'Herdr returned an empty pane ID.'
 if ! result=$("$herdr" --session "$session" pane run "$pane" "$editor_command" 2>&1); then
-  fail "Could not start Neovim in the new Herdr tab. $result"
+  fail "Could not start the program in the new Herdr tab. $result"
 fi
 open -a "$terminal" || fail "Opened the Herdr tab, but could not focus '$terminal'. Check terminal in ~/.config/open-in-vim/config.yaml."

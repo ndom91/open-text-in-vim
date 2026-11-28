@@ -69,7 +69,7 @@ printf '<%s>\\n' "$@" >> "$TEST_LOG"
     self.assertEqual(result.returncode, 0, result.stderr)
     calls = self.log.read_text()
     self.assertIn("<--session>\n<default>\n<tab>\n<create>\n<--cwd>\n</a dir/it's>", calls)
-    self.assertIn("<pane>\n<run>\n<w1:p1>\n< exec editor 'file name'>", calls)
+    self.assertIn("<pane>\n<run>\n<w1:p1>\n< exec editor 'file name' 'nvim'>", calls)
     self.assertIn("open\n<-a>\n<Ghostty>", calls)
 
   def test_helper_uses_configuration(self):
@@ -127,13 +127,49 @@ printf '<%s>\\n' "$@" >> "$TEST_LOG"
   def test_yaml_rejects_invalid_values(self):
     config = self.home / ".config/open-in-vim"
     config.mkdir(parents=True)
-    for content in ("session: [", "session: 42", "terminal: ''", "sessoin: Plain", "- item"):
+    for content in ("session: [", "session: 42", "terminal: ''", "sessoin: Plain", "- item", "program: /bin/vim"):
       with self.subTest(content=content):
         (config / "config.yaml").write_text(content)
         result = self.run_helper()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Invalid configuration", result.stderr)
         self.assertFalse(self.log.exists())
+
+  def test_custom_program_is_passed_as_one_shell_argument(self):
+    config = self.home / ".config/open-in-vim"
+    config.mkdir(parents=True)
+    (config / "config.yaml").write_text('program: "vim\\u0027; echo unsafe"\n')
+    executable(self.bin / "editor", '#!/bin/sh\nprintf "arg:<%s>\\n" "$@" >> "$TEST_LOG"\n')
+    result = self.run_helper()
+    self.assertEqual(result.returncode, 0, result.stderr)
+    calls = self.log.read_text().splitlines()
+    command = next(line[1:-1] for line in calls if line.startswith("< exec editor "))
+    subprocess.run(["/bin/sh", "-c", command], env=self.env, check=True)
+    self.assertIn("arg:<file name>\narg:<vim'; echo unsafe>", self.log.read_text())
+
+  def test_editor_command_uses_configured_program_and_reports_missing(self):
+    source = (ROOT / "src/main.applescript").read_text()
+    start = source.index("set editorScript to ")
+    end = source.index("\n      set editorCommand", start)
+    editor_script = subprocess.check_output(
+      ["osascript", "-e", source[start:end] + "\nreturn editorScript"],
+      text=True,
+    ).rstrip("\n")
+    executable(self.bin / "vim", '#!/bin/sh\nprintf "file:<%s>\\n" "$@" >> "$TEST_LOG"\n')
+    subprocess.run(
+      ["/bin/sh", "-c", editor_script, "sh", "/path/file's name", "vim"],
+      env=self.env,
+      check=True,
+    )
+    self.assertIn("file:</path/file's name>", self.log.read_text())
+    missing = subprocess.run(
+      ["/bin/sh", "-c", editor_script, "sh", "/path/file", "missing-editor"],
+      env={**self.env, "SHELL": "/usr/bin/true"},
+      text=True,
+      capture_output=True,
+      check=True,
+    )
+    self.assertIn("Program not found: missing-editor", missing.stderr)
 
   def test_helper_reports_herdr_and_terminal_errors(self):
     result = self.run_helper({**self.env, "FAIL_TAB": "1"})

@@ -4,5 +4,8 @@ session: default
 # macOS app to bring to the front.
 terminal: Ghostty
 
+# Program to open files with (must be on the Herdr tab's PATH).
+program: nvim
+
 # Uncomment and set the full path if OpenInVim cannot find Herdr.
 # herdr_path: /full/path/to/herdr

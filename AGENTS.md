@@ -4,7 +4,7 @@ Orientation for AI agents (and humans) working on this repo.
 
 ## What this is
 
-A macOS **file handler** that opens text/code files in **Neovim inside the user's
+A macOS **file handler** that opens text/code files in **a configurable program inside the user's
 already-running Herdr + terminal session** — not a fresh editor per file. It's an
 AppleScript droplet (`OpenInVim.app`) plus helper scripts.
 
@@ -18,7 +18,8 @@ integration is file-association via the AppleScript `on open` handler.
 1. `POSIX path` of the file + `dirname`.
 2. Create a focused tab in the configured Herdr session's current workspace.
    The session defaults to `default`; `~/.config/open-in-vim/config.yaml` can override it.
-3. Run `nvim <file>` in the new tab, with the file's directory as its cwd.
+3. Run the configured program (default `nvim`) with the file path in the new tab,
+   with the file's directory as its cwd.
 4. Focus the configured terminal app (`Ghostty` by default).
 
 ## Layout
@@ -59,14 +60,15 @@ tests/test_scripts.py    isolated helper and update tests
   Source of truth is `src/`. Rebuild anywhere with `./build.sh`.
 - **Executable paths**: `herdr_path` in `~/.config/open-in-vim/config.yaml`
   overrides the Herdr executable; otherwise the droplet resolves it from its
-  `PATH`, falling back to `~/.local/bin/herdr`. It resolves Neovim from the Herdr tab's shell `PATH`,
-  falling back to `/opt/homebrew/bin/nvim`. Finder's `PATH` may differ from an
+  `PATH`, falling back to `~/.local/bin/herdr`. It resolves the program from the
+  Herdr tab's shell `PATH`, falling back to `/opt/homebrew/bin/nvim` for `nvim`.
+  Finder's `PATH` may differ from an
   interactive shell's. `bin/open-in-vim` hardcodes `/Applications/Ghostty.app/...`.
-- `config.yaml` accepts `session`, `terminal`, and `herdr_path` as non-empty
+- `config.yaml` accepts `session`, `terminal`, `herdr_path`, and `program` as non-empty
   single-line strings. It is parsed by macOS's `/usr/bin/ruby` with safe YAML
   loading. Settings are read per file open. An empty YAML document is allowed;
   invalid settings are errors. Herdr and terminal failures show a dialog. If
-  Neovim is missing, the tab reports the error and starts an interactive shell.
+  the program is missing, the tab reports the error and starts an interactive shell.
 - The command sent to Herdr starts with a space to avoid shell history when
   configured to ignore it (Bash `HISTCONTROL=ignorespace` or Zsh
   `HIST_IGNORE_SPACE`); Atuin filtering depends on its configuration.
@@ -99,4 +101,4 @@ tests/test_scripts.py    isolated helper and update tests
 5. `bash -n build.sh update.sh set-default-handler.sh bin/open-in-vim` and
    `sh -n src/open-in-herdr` → syntax OK.
 6. End-to-end: install to `~/Applications`, open a `.txt` → new Herdr tab with
-   nvim on the file, the configured terminal focused.
+   the configured program on the file, the configured terminal focused.

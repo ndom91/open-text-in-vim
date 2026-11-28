@@ -2,13 +2,13 @@
   <h1><img src="src/OpenInVim.svg" alt="" width="64" height="64" align="absmiddle"> open-text-in-vim</h1>
 </div>
 
-Open files from Finder in Neovim, in a new tab in your existing Herdr session.
-OpenInVim then brings your terminal to the front.
+Open files from Finder in Neovim (or another program), in a new tab in your
+existing Herdr session. OpenInVim then brings your terminal to the front.
 
 ## Requirements
 
 - macOS
-- [Neovim](https://neovim.io/)
+- [Neovim](https://neovim.io/) or another terminal program
 - [Herdr](https://herdr.dev/), with your chosen session running
 - A terminal app, such as [Ghostty](https://ghostty.org/)
 
@@ -54,8 +54,11 @@ copy command leaves an existing config file untouched.
 | `session` | The running Herdr session to open files in. | `default` |
 | `terminal` | The terminal app to focus, by name or full app path. | `Ghostty` |
 | `herdr_path` | Full path to the Herdr executable, if it can't be found automatically. | Herdr on the app's `PATH`, then `~/.local/bin/herdr` |
+| `program` | Binary to open the file with, such as `vim` or `nano`. | `nvim` |
 
 To find your Herdr executable's path, run `command -v herdr` in your terminal.
+The program must be on the Herdr tab's `PATH` and will receive the file path
+as its argument. For `nvim`, `/opt/homebrew/bin/nvim` is also tried as a fallback.
 
 All settings are optional and take effect the next time you open a file.
 
