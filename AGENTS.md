@@ -56,6 +56,14 @@ bin/open-in-vim          standalone no-Herdr variant
   interactive shell's. `bin/open-in-vim` hardcodes `/Applications/Ghostty.app/...`.
 - `~/.config/open-in-vim/terminal` overrides the terminal app name or path
   focused after opening a tab; the default is `Ghostty`.
+- Config files are read per file open; empty files are errors. Herdr and
+  terminal failures show a dialog. If Neovim is missing, the tab reports the
+  error and starts an interactive shell.
+- The command sent to Herdr starts with a space to avoid shell history when
+  configured to ignore it (Bash `HISTCONTROL=ignorespace` or Zsh
+  `HIST_IGNORE_SPACE`); Atuin filtering depends on its configuration.
+- `set-default-handler.sh` skips extensions it cannot register. Check an
+  association with `duti -x txt` and adjust its `EXTS` list as needed.
 - **The bundle id `local.open-in-vim` is a contract** between `build.sh` (sets it)
   and `set-default-handler.sh` (targets it). Change both together.
 - Requires the target Herdr session to be running; the droplet aborts otherwise.
