@@ -3,3 +3,5 @@ OpenInVim.app/
 
 # Debug logs
 *.log
+
+.DS_Store
