@@ -21,7 +21,7 @@ EXTS=(
 	sh bash zsh fish
 	js mjs cjs ts tsx jsx
 	py rb go rs c h cpp cc hpp cs java kt swift php lua vim
-	css scss sass html htm sql
+	css scss sass sql
 )
 
 failed=0

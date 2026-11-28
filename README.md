@@ -33,7 +33,8 @@ brew install duti
 ./set-default-handler.sh
 ```
 
-The script reports any file types it could not register.
+The script reports any file types it could not register. It does not change
+the default app for HTML files.
 
 ## Configuration
 

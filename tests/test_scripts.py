@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -194,6 +195,14 @@ exec /bin/mv "$@"
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual((installed / "original").read_text(), "old")
         self.assertIn("Restored the previous app", result.stderr)
+
+    def test_default_handler_does_not_register_html(self):
+        script = (ROOT / "set-default-handler.sh").read_text()
+        match = re.search(r"EXTS=\((.*?)\)", script, re.DOTALL)
+        self.assertIsNotNone(match)
+        extensions = match.group(1).split()
+        self.assertNotIn("html", extensions)
+        self.assertNotIn("htm", extensions)
 
 
 if __name__ == "__main__":
